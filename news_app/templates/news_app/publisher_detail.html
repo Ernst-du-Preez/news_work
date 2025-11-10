@@ -1,0 +1,44 @@
+{% extends "news_app/base.html" %}
+
+{% block title %}{{ publisher.name }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ publisher.name }}</h1>
+    <p>{{ publisher.description }}</p>
+    
+    {% if publisher.website %}
+        <p><strong>Website:</strong> <a href="{{ publisher.website }}" target="_blank">{{ publisher.website }}</a></p>
+    {% endif %}
+    
+    {% if user.is_authenticated and user.role == 'reader' %}
+        {% if is_subscribed %}
+            <a href="{% url 'news_app:unsubscribe_publisher' publisher.pk %}" class="btn btn-red">Unsubscribe</a>
+            <span class="badge badge-success">✓ Subscribed</span>
+        {% else %}
+            <a href="{% url 'news_app:subscribe_publisher' publisher.pk %}" class="btn btn-green">Subscribe</a>
+        {% endif %}
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Articles from {{ publisher.name }}</h2>
+    
+    {% if articles %}
+        <div class="grid">
+            {% for article in articles %}
+                <div class="card">
+                    <h3>{{ article.title }}</h3>
+                    <p><strong>By:</strong> {{ article.author.username }}</p>
+                    <p>{{ article.summary|default:article.content|truncatewords:20 }}</p>
+                    <small>{{ article.created_at|date:"M d, Y" }}</small>
+                    <br><br>
+                    <a href="{% url 'news_app:article_detail' article.pk %}" class="btn btn-blue">Read More</a>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No articles from this publisher yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

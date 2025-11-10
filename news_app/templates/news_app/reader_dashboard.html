@@ -1,0 +1,71 @@
+{% extends "news_app/base.html" %}
+
+{% block title %}My News Feed{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>My News Feed</h1>
+    <p>Welcome, {{ user.username }}! Here are articles from your subscriptions.</p>
+</div>
+
+<div class="card">
+    <h2>My Subscriptions</h2>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div>
+            <h3>Publishers ({{ subscribed_publishers.count }})</h3>
+            {% if subscribed_publishers %}
+                <ul style="list-style: none; padding: 0;">
+                    {% for publisher in subscribed_publishers %}
+                        <li style="padding: 0.5rem; background: #f8f9fa; margin-bottom: 0.5rem; border-radius: 4px;">
+                            {{ publisher.name }}
+                            <a href="{% url 'news_app:unsubscribe_publisher' publisher.pk %}" class="btn btn-red" style="font-size: 0.75rem; float: right;">Unsubscribe</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>Not subscribed to any publishers. <a href="{% url 'news_app:publisher_list' %}">Browse publishers</a></p>
+            {% endif %}
+        </div>
+        
+        <div>
+            <h3>Journalists ({{ subscribed_journalists.count }})</h3>
+            {% if subscribed_journalists %}
+                <ul style="list-style: none; padding: 0;">
+                    {% for journalist in subscribed_journalists %}
+                        <li style="padding: 0.5rem; background: #f8f9fa; margin-bottom: 0.5rem; border-radius: 4px;">
+                            {{ journalist.username }}
+                            <a href="{% url 'news_app:unsubscribe_journalist' journalist.pk %}" class="btn btn-red" style="font-size: 0.75rem; float: right;">Unsubscribe</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>Not subscribed to any journalists.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Latest Articles from Subscriptions</h2>
+    
+    {% if articles %}
+        <div class="grid">
+            {% for article in articles %}
+                <div class="card">
+                    <h3>{{ article.title }}</h3>
+                    <p><strong>By:</strong> {{ article.author.username }} | <strong>Publisher:</strong> {% if article.publisher %}{{ article.publisher.name }}{% else %}Independent{% endif %}</p>
+                    <p>{{ article.summary|truncatewords:20 }}</p>
+                    <a href="{% url 'news_app:article_detail' article.pk %}" class="btn btn-blue">Read Article</a>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            <p><strong>No articles to display.</strong></p>
+            <p>Subscribe to publishers or journalists to see their articles here!</p>
+            <p><a href="{% url 'news_app:publisher_list' %}">Browse Publishers</a></p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

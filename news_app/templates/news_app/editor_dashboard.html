@@ -1,0 +1,88 @@
+{% extends "news_app/base.html" %}
+
+{% block title %}Editor Dashboard - News Platform{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Editor Dashboard</h1>
+    <p>Welcome, {{ user.username }}! Review and approve articles below.</p>
+</div>
+
+<!-- PENDING ARTICLES - CORE REQUIREMENT: Editor Approval Workflow -->
+<div class="card">
+    <h2>Pending Approval ({{ pending_articles.count }})</h2>
+    
+    {% if pending_articles %}
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: #f8f9fa; text-align: left;">
+                    <th style="padding: 0.75rem; border-bottom: 2px solid #dee2e6;">Title</th>
+                    <th style="padding: 0.75rem; border-bottom: 2px solid #dee2e6;">Author</th>
+                    <th style="padding: 0.75rem; border-bottom: 2px solid #dee2e6;">Publisher</th>
+                    <th style="padding: 0.75rem; border-bottom: 2px solid #dee2e6;">Created</th>
+                    <th style="padding: 0.75rem; border-bottom: 2px solid #dee2e6;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for article in pending_articles %}
+                <tr style="border-bottom: 1px solid #dee2e6;">
+                    <td style="padding: 0.75rem;">
+                        <strong>{{ article.title }}</strong><br>
+                        <small>{{ article.summary|truncatewords:15 }}</small>
+                    </td>
+                    <td style="padding: 0.75rem;">{{ article.author.username }}</td>
+                    <td style="padding: 0.75rem;">{{ article.publisher.name }}</td>
+                    <td style="padding: 0.75rem;">{{ article.created_at|date:"M d, Y" }}</td>
+                    <td style="padding: 0.75rem;">
+                        <a href="{% url 'news_app:review_article' article.pk %}" class="btn btn-blue" style="font-size: 0.875rem;">Review</a>
+                        <a href="{% url 'news_app:edit_article_as_editor' article.pk %}" class="btn btn-secondary" style="font-size: 0.875rem;">Edit</a>
+                        <form method="post" action="{% url 'news_app:approve_article' article.pk %}" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-green" style="font-size: 0.875rem;">Quick Approve</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No articles pending approval.</p>
+    {% endif %}
+</div>
+
+<!-- RECENTLY APPROVED -->
+<div class="card">
+    <h2>Recently Approved</h2>
+    
+    {% if approved_articles %}
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: #f8f9fa; text-align: left;">
+                    <th style="padding: 0.75rem; border-bottom: 2px solid #dee2e6;">Title</th>
+                    <th style="padding: 0.75rem; border-bottom: 2px solid #dee2e6;">Author</th>
+                    <th style="padding: 0.75rem; border-bottom: 2px solid #dee2e6;">Approved By</th>
+                    <th style="padding: 0.75rem; border-bottom: 2px solid #dee2e6;">Approved</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for article in approved_articles %}
+                <tr style="border-bottom: 1px solid #dee2e6;">
+                    <td style="padding: 0.75rem;">
+                        <strong>{{ article.title }}</strong>
+                        <span class="badge badge-success">Approved</span>
+                    </td>
+                    <td style="padding: 0.75rem;">{{ article.author.username }}</td>
+                    <td style="padding: 0.75rem;">{{ article.approved_by.username }}</td>
+                    <td style="padding: 0.75rem;">
+                        {{ article.approved_at|date:"M d, Y H:i" }}<br>
+                        <a href="{% url 'news_app:edit_article_as_editor' article.pk %}" style="font-size: 0.875rem;">Edit</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No articles have been approved yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "news_app/base.html" %}
+
+{% block title %}Publishers{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>All Publishers</h1>
+    <p>Discover and subscribe to publishers</p>
+</div>
+
+<div class="grid">
+    {% for publisher in publishers %}
+        <div class="card">
+            <h3>{{ publisher.name }}</h3>
+            <p>{{ publisher.description|truncatewords:20 }}</p>
+            {% if publisher.website %}
+                <p><small><a href="{{ publisher.website }}" target="_blank">{{ publisher.website }}</a></small></p>
+            {% endif %}
+            <a href="{% url 'news_app:publisher_detail' publisher.pk %}" class="btn btn-blue">View Articles</a>
+            {% if user.is_authenticated and user.role == 'reader' %}
+                {% if publisher.pk in subscribed_ids %}
+                    <span class="badge badge-success">✓ Subscribed</span>
+                {% else %}
+                    <a href="{% url 'news_app:subscribe_publisher' publisher.pk %}" class="btn btn-green">Subscribe</a>
+                {% endif %}
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>No publishers available yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

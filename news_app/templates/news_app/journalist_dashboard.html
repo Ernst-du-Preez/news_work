@@ -1,0 +1,90 @@
+{% extends "news_app/base.html" %}
+
+{% block title %}Journalist Dashboard{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Journalist Dashboard</h1>
+    <p>Welcome, {{ user.username }}!</p>
+    <a href="{% url 'news_app:create_article' %}" class="btn btn-green">+ Create New Article</a>
+    <a href="{% url 'news_app:create_newsletter' %}" class="btn btn-blue">+ Create Newsletter</a>
+</div>
+
+<div class="card">
+    <h2>My Articles ({{ articles.count }})</h2>
+    
+    {% if articles %}
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: #f8f9fa; text-align: left;">
+                    <th style="padding: 0.75rem; border-bottom: 2px solid #dee2e6;">Title</th>
+                    <th style="padding: 0.75rem; border-bottom: 2px solid #dee2e6;">Publisher</th>
+                    <th style="padding: 0.75rem; border-bottom: 2px solid #dee2e6;">Status</th>
+                    <th style="padding: 0.75rem; border-bottom: 2px solid #dee2e6;">Created</th>
+                    <th style="padding: 0.75rem; border-bottom: 2px solid #dee2e6;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for article in articles %}
+                <tr style="border-bottom: 1px solid #dee2e6;">
+                    <td style="padding: 0.75rem;">
+                        <strong>{{ article.title }}</strong>
+                    </td>
+                    <td style="padding: 0.75rem;">{% if article.publisher %}{{ article.publisher.name }}{% else %}Independent{% endif %}</td>
+                    <td style="padding: 0.75rem;">
+                        {% if article.is_approved %}
+                            <span class="badge badge-success">Approved</span>
+                            {% if article.approved_by %}
+                                <small>by {{ article.approved_by.username }}</small>
+                            {% endif %}
+                        {% else %}
+                            <span class="badge badge-warning">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 0.75rem;">{{ article.created_at|date:"M d, Y" }}</td>
+                    <td style="padding: 0.75rem;">
+                        <a href="{% url 'news_app:edit_article' article.pk %}" class="btn btn-blue" style="font-size: 0.875rem;">Edit</a>
+                        <a href="{% url 'news_app:delete_article' article.pk %}" class="btn btn-red" style="font-size: 0.875rem;">Delete</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>You haven't created any articles yet. <a href="{% url 'news_app:create_article' %}">Create your first article</a>!</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>My Newsletters ({{ newsletters.count }})</h2>
+    
+    {% if newsletters %}
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: #f8f9fa; text-align: left;">
+                    <th style="padding: 0.75rem; border-bottom: 2px solid #dee2e6;">Title</th>
+                    <th style="padding: 0.75rem; border-bottom: 2px solid #dee2e6;">Status</th>
+                    <th style="padding: 0.75rem; border-bottom: 2px solid #dee2e6;">Created</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for newsletter in newsletters %}
+                <tr style="border-bottom: 1px solid #dee2e6;">
+                    <td style="padding: 0.75rem;"><strong>{{ newsletter.title }}</strong></td>
+                    <td style="padding: 0.75rem;">
+                        {% if newsletter.is_approved %}
+                            <span class="badge badge-success">Approved</span>
+                        {% else %}
+                            <span class="badge badge-warning">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 0.75rem;">{{ newsletter.created_at|date:"M d, Y" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No newsletters created yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

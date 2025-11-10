@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>My Articles</h1>
+<a href="{% url 'journalist_article_create' %}">Create New Article</a>
+<ul>
+    {% for article in articles %}
+        <li>
+            {{ article.title }} 
+            <a href="{% url 'journalist_article_update' article.pk %}">Edit</a> |
+            <a href="{% url 'journalist_article_delete' article.pk %}">Delete</a>
+        </li>
+    {% empty %}
+        <li>No articles yet.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

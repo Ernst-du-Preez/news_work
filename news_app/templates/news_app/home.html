@@ -1,0 +1,39 @@
+{% extends "news_app/base.html" %}
+
+{% block title %}Home - News Platform{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Welcome to News Platform</h1>
+    <p>Your comprehensive source for news from trusted publishers and journalists.</p>
+</div>
+
+<div class="card">
+    <h2>Latest Articles</h2>
+    <div class="grid">
+        {% for article in articles %}
+            <div class="card">
+                <h3>{{ article.title }}</h3>
+                <p><strong>By:</strong> {{ article.author.username }} | <strong>Publisher:</strong> {% if article.publisher %}{{ article.publisher.name }}{% else %}Independent{% endif %}</p>
+                <p>{{ article.summary|truncatewords:30 }}</p>
+                <a href="{% url 'news_app:article_detail' article.pk %}" class="btn btn-blue">Read More</a>
+            </div>
+        {% empty %}
+            <p>No articles available yet.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card">
+    <h2>Featured Publishers</h2>
+    <div class="grid">
+        {% for publisher in publishers %}
+            <div class="card">
+                <h3>{{ publisher.name }}</h3>
+                <p>{{ publisher.description|truncatewords:20 }}</p>
+                <a href="{% url 'news_app:publisher_detail' publisher.pk %}" class="btn btn-blue">View Publisher</a>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "news_app/base.html" %}
+
+{% block title %}Newsletters{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Newsletters</h1>
+</div>
+
+<div class="grid">
+    {% for newsletter in page_obj %}
+        <div class="card">
+            <h3>{{ newsletter.title }}</h3>
+            <p><strong>By:</strong> {{ newsletter.author.username }}
+            {% if newsletter.publisher %} | <strong>Publisher:</strong> {{ newsletter.publisher.name }}{% endif %}</p>
+            <p>{{ newsletter.content|truncatewords:30 }}</p>
+            <small>{{ newsletter.created_at|date:"M d, Y" }}</small>
+            <br><br>
+            <a href="{% url 'news_app:newsletter_detail' newsletter.pk %}" class="btn btn-blue">Read More</a>
+        </div>
+    {% empty %}
+        <p>No newsletters available yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

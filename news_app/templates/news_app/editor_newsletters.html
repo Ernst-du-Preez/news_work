@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Newsletters (Editor)</h1>
+{% if newsletters %}
+<ul>
+    {% for newsletter in newsletters %}
+        <li>
+            {{ newsletter.title }} by {{ newsletter.author.username }}
+            <a href="{% url 'editor_newsletter_update' newsletter.pk %}">Edit</a> |
+            <a href="{% url 'editor_newsletter_delete' newsletter.pk %}">Delete</a>
+        </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p>No newsletters available.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Choose Role</title>
+</head>
+<body>
+    <h1>Welcome {{ user.username }}</h1>
+    <p>Select your role:</p>
+    <form method="post">
+        {% csrf_token %}
+        <select name="role">
+            {% if user.role == "reader" %}
+                <option value="reader">Reader</option>
+            {% endif %}
+            {% if user.role == "editor" %}
+                <option value="editor">Editor</option>
+            {% endif %}
+            {% if user.role == "journalist" %}
+                <option value="journalist">Journalist</option>
+            {% endif %}
+        </select>
+        <button type="submit">Continue</button>
+    </form>
+</body>
+</html>

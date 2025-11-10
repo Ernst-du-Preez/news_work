@@ -1,0 +1,25 @@
+{% extends "news_app/base.html" %}
+
+{% block title %}{{ newsletter.title }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <a href="{% url 'news_app:newsletter_list' %}">&larr; Back to Newsletters</a>
+</div>
+
+<div class="card">
+    <h1>{{ newsletter.title }}</h1>
+    
+    <div style="background: #f8f9fa; padding: 1rem; border-radius: 4px; margin-bottom: 1rem;">
+        <p><strong>Author:</strong> {{ newsletter.author.username }}</p>
+        {% if newsletter.publisher %}
+            <p><strong>Publisher:</strong> {{ newsletter.publisher.name }}</p>
+        {% endif %}
+        <p><strong>Published:</strong> {{ newsletter.created_at|date:"F d, Y" }}</p>
+    </div>
+    
+    <div style="line-height: 1.8; font-size: 1.1rem;">
+        {{ newsletter.content|linebreaks }}
+    </div>
+</div>
+{% endblock %}

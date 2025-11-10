@@ -1,0 +1,38 @@
+{% extends "news_app/base.html" %}
+
+{% block title %}Register - News Platform{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 2rem auto;">
+    <h2 class="text-center">Create Account</h2>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}:</label>
+                {{ field }}
+                
+                {% if field.help_text %}
+                    <small class="helptext">{{ field.help_text }}</small>
+                {% endif %}
+                
+                {% if field.errors %}
+                    <ul class="errorlist">
+                        {% for error in field.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        {% endfor %}
+        
+        <button type="submit" class="btn btn-blue" style="width: 100%;">Register</button>
+    </form>
+    
+    <p class="text-center mt-1">
+        Already have an account? <a href="{% url 'news_app:login' %}">Login here</a>
+    </p>
+</div>
+{% endblock %}

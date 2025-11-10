@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Review Articles</title>
+</head>
+<body>
+    <h1>Articles Pending Approval</h1>
+    {% if articles %}
+        <ul>
+            {% for article in articles %}
+                <li>
+                    <strong>{{ article.title }}</strong> by {{ article.author.username }}
+                    <form action="{% url 'approve_article' article.id %}" method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit">Approve</button>
+                    </form>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No articles to review.</p>
+    {% endif %}
+</body>
+</html>

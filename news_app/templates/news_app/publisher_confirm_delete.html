@@ -1,0 +1,10 @@
+{% extends "news_app/base.html" %}
+{% block content %}
+<h2>Delete Publisher</h2>
+<p>Are you sure you want to delete "{{ publisher.name }}"?</p>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Yes, delete</button>
+    <a href="{% url 'news_app:publisher_list' %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

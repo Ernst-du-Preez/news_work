@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Articles (Editor)</h1>
+<ul>
+    {% for article in articles %}
+        <li>
+            {{ article.title }} - {{ article.author.username }}
+            <a href="{% url 'editor_article_update' article.pk %}">Edit</a> |
+            <a href="{% url 'editor_article_delete' article.pk %}">Delete</a>
+        </li>
+    {% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>My Newsletters</h1>
+<a href="{% url 'journalist_newsletter_create' %}">Create New Newsletter</a>
+<ul>
+    {% for newsletter in newsletters %}
+        <li>
+            {{ newsletter.title }} 
+            <a href="{% url 'journalist_newsletter_update' newsletter.pk %}">Edit</a> |
+            <a href="{% url 'journalist_newsletter_delete' newsletter.pk %}">Delete</a>
+        </li>
+    {% empty %}
+        <li>No newsletters yet.</li>
+    {% endfor %}
+</ul>
+{% endblock %}
