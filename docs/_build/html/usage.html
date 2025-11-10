@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Usage Guide &#8212; News Platform 1.0.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=27fed22d" />
+    <script src="_static/documentation_options.js?v=8d563738"></script>
+    <script src="_static/doctools.js?v=9bcbadda"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="Installation Guide" href="installation.html" />
+   
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="usage-guide">
+<span id="usage"></span><h1>Usage Guide<a class="headerlink" href="#usage-guide" title="Link to this heading">¶</a></h1>
+<p>This guide explains how to use the News Platform application.</p>
+<section id="user-guide">
+<h2>User Guide<a class="headerlink" href="#user-guide" title="Link to this heading">¶</a></h2>
+<section id="registration-and-login">
+<h3>Registration and Login<a class="headerlink" href="#registration-and-login" title="Link to this heading">¶</a></h3>
+<ol class="arabic simple">
+<li><p>Navigate to the registration page</p></li>
+<li><p>Fill in your details (username, email, password)</p></li>
+<li><p>Submit the registration form</p></li>
+<li><p>Log in with your credentials</p></li>
+</ol>
+</section>
+<section id="browsing-articles">
+<h3>Browsing Articles<a class="headerlink" href="#browsing-articles" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Visit the home page to see all published articles</p></li>
+<li><p>Click on an article title to read the full content</p></li>
+<li><p>Use the search functionality to find specific articles</p></li>
+<li><p>Filter articles by category or date</p></li>
+</ul>
+</section>
+<section id="creating-articles">
+<h3>Creating Articles<a class="headerlink" href="#creating-articles" title="Link to this heading">¶</a></h3>
+<ol class="arabic simple">
+<li><p>Log in to your account</p></li>
+<li><p>Navigate to “Create Article” or “Submit Article”</p></li>
+<li><p>Fill in the article details:</p>
+<ul class="simple">
+<li><p>Title</p></li>
+<li><p>Content</p></li>
+<li><p>Category (optional)</p></li>
+<li><p>Tags (optional)</p></li>
+</ul>
+</li>
+<li><p>Submit the article for publication</p></li>
+</ol>
+</section>
+<section id="managing-your-articles">
+<h3>Managing Your Articles<a class="headerlink" href="#managing-your-articles" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>View your articles from your profile page</p></li>
+<li><p>Edit articles by clicking the “Edit” button</p></li>
+<li><p>Delete articles you no longer want</p></li>
+<li><p>Track views and likes on your articles</p></li>
+</ul>
+</section>
+<section id="commenting">
+<h3>Commenting<a class="headerlink" href="#commenting" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Read an article and scroll to the comments section</p></li>
+<li><p>Type your comment in the text box</p></li>
+<li><p>Submit your comment</p></li>
+<li><p>Edit or delete your own comments</p></li>
+</ul>
+</section>
+<section id="liking-articles">
+<h3>Liking Articles<a class="headerlink" href="#liking-articles" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Click the “Like” button on any article</p></li>
+<li><p>Unlike by clicking the button again</p></li>
+<li><p>View the number of likes on each article</p></li>
+</ul>
+</section>
+</section>
+<section id="api-guide">
+<h2>API Guide<a class="headerlink" href="#api-guide" title="Link to this heading">¶</a></h2>
+<p>The News Platform provides a RESTful API for programmatic access.</p>
+<section id="authentication">
+<h3>Authentication<a class="headerlink" href="#authentication" title="Link to this heading">¶</a></h3>
+<p>Most API endpoints require authentication using tokens or session authentication.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Get authentication token</span>
+curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://localhost:8000/api/token/<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Content-Type: application/json&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;username&quot;: &quot;your_username&quot;, &quot;password&quot;: &quot;your_password&quot;}&#39;</span>
+</pre></div>
+</div>
+</section>
+<section id="api-endpoints">
+<h3>API Endpoints<a class="headerlink" href="#api-endpoints" title="Link to this heading">¶</a></h3>
+<p><strong>Articles</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/articles/</span></code> - List all articles</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/articles/{id}/</span></code> - Retrieve specific article</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/api/articles/</span></code> - Create new article (authenticated)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">PUT</span> <span class="pre">/api/articles/{id}/</span></code> - Update article (authenticated)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DELETE</span> <span class="pre">/api/articles/{id}/</span></code> - Delete article (authenticated)</p></li>
+</ul>
+<p><strong>Comments</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/comments/</span></code> - List all comments</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/api/comments/</span></code> - Create new comment (authenticated)</p></li>
+</ul>
+<p><strong>Users</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/users/</span></code> - List users</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/users/{id}/</span></code> - Retrieve user profile</p></li>
+</ul>
+</section>
+<section id="example-api-requests">
+<h3>Example API Requests<a class="headerlink" href="#example-api-requests" title="Link to this heading">¶</a></h3>
+<section id="list-articles">
+<h4>List Articles<a class="headerlink" href="#list-articles" title="Link to this heading">¶</a></h4>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>curl<span class="w"> </span>http://localhost:8000/api/articles/
+</pre></div>
+</div>
+</section>
+<section id="create-article">
+<h4>Create Article<a class="headerlink" href="#create-article" title="Link to this heading">¶</a></h4>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://localhost:8000/api/articles/<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Token your_token_here&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Content-Type: application/json&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{</span>
+<span class="s1">    &quot;title&quot;: &quot;My Article&quot;,</span>
+<span class="s1">    &quot;content&quot;: &quot;Article content here&quot;,</span>
+<span class="s1">    &quot;category&quot;: &quot;Technology&quot;</span>
+<span class="s1">  }&#39;</span>
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<section id="admin-guide">
+<h2>Admin Guide<a class="headerlink" href="#admin-guide" title="Link to this heading">¶</a></h2>
+<section id="accessing-admin-panel">
+<h3>Accessing Admin Panel<a class="headerlink" href="#accessing-admin-panel" title="Link to this heading">¶</a></h3>
+<ol class="arabic simple">
+<li><p>Navigate to <code class="docutils literal notranslate"><span class="pre">/admin/</span></code></p></li>
+<li><p>Log in with superuser credentials</p></li>
+<li><p>Manage users, articles, comments, etc.</p></li>
+</ol>
+</section>
+<section id="managing-content">
+<h3>Managing Content<a class="headerlink" href="#managing-content" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Approve or reject submitted articles</p></li>
+<li><p>Moderate comments</p></li>
+<li><p>Manage user accounts</p></li>
+<li><p>View site statistics</p></li>
+</ul>
+</section>
+</section>
+<section id="best-practices">
+<h2>Best Practices<a class="headerlink" href="#best-practices" title="Link to this heading">¶</a></h2>
+<section id="for-users">
+<h3>For Users<a class="headerlink" href="#for-users" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Write clear, informative article titles</p></li>
+<li><p>Format content for readability</p></li>
+<li><p>Be respectful in comments</p></li>
+<li><p>Report inappropriate content</p></li>
+</ul>
+</section>
+<section id="for-developers">
+<h3>For Developers<a class="headerlink" href="#for-developers" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Follow Django best practices</p></li>
+<li><p>Write tests for new features</p></li>
+<li><p>Document your code</p></li>
+<li><p>Use version control properly</p></li>
+</ul>
+</section>
+</section>
+<section id="tips-and-tricks">
+<h2>Tips and Tricks<a class="headerlink" href="#tips-and-tricks" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>Use keyboard shortcuts for faster navigation</p></li>
+<li><p>Bookmark your favorite articles</p></li>
+<li><p>Follow authors you enjoy</p></li>
+<li><p>Check notifications regularly</p></li>
+</ul>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="index.html">News Platform</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="modules.html">Modules Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation Guide</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Usage Guide</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#user-guide">User Guide</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#api-guide">API Guide</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#admin-guide">Admin Guide</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#best-practices">Best Practices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#tips-and-tricks">Tips and Tricks</a></li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="installation.html" title="previous chapter">Installation Guide</a></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2025, ernst.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 8.2.3</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="_sources/usage.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

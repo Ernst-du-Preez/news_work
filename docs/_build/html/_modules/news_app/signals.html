@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>news_app.signals &#8212; News Platform 1.0.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../_static/documentation_options.js?v=8d563738"></script>
+    <script src="../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+   
+  <link rel="stylesheet" href="../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <h1>Source code for news_app.signals</h1><div class="highlight"><pre>
+<span></span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">Signal handlers for the news application.</span>
+<span class="sd">Handles article approval notifications via email and Twitter/X.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">django.db.models.signals</span><span class="w"> </span><span class="kn">import</span> <span class="n">post_save</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">django.dispatch</span><span class="w"> </span><span class="kn">import</span> <span class="n">receiver</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">django.core.mail</span><span class="w"> </span><span class="kn">import</span> <span class="n">send_mail</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">django.conf</span><span class="w"> </span><span class="kn">import</span> <span class="n">settings</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">django.db.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">Q</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">Article</span><span class="p">,</span> <span class="n">Newsletter</span>
+
+
+<div class="viewcode-block" id="article_approved_handler">
+<a class="viewcode-back" href="../../modules.html#news_app.signals.article_approved_handler">[docs]</a>
+<span class="nd">@receiver</span><span class="p">(</span><span class="n">post_save</span><span class="p">,</span> <span class="n">sender</span><span class="o">=</span><span class="n">Article</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">article_approved_handler</span><span class="p">(</span><span class="n">sender</span><span class="p">,</span> <span class="n">instance</span><span class="p">,</span> <span class="n">created</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Signal handler triggered when an article is saved.</span>
+<span class="sd">    Sends notifications when an article is approved for the first time.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># Only trigger when article is approved (not on creation)</span>
+    <span class="c1"># Check if this is a transition to approved status</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">created</span> <span class="ow">and</span> <span class="n">instance</span><span class="o">.</span><span class="n">is_approved</span> <span class="ow">and</span> <span class="n">instance</span><span class="o">.</span><span class="n">approved_at</span><span class="p">:</span>
+        <span class="c1"># Check if we&#39;ve already sent notifications by checking if we have a flag</span>
+        <span class="c1"># In a production app, you&#39;d track this in the database</span>
+        
+        <span class="c1"># Get subscribers</span>
+        <span class="n">subscribers</span> <span class="o">=</span> <span class="n">get_article_subscribers</span><span class="p">(</span><span class="n">instance</span><span class="p">)</span>
+        
+        <span class="c1"># Send email notifications</span>
+        <span class="k">if</span> <span class="n">subscribers</span><span class="p">:</span>
+            <span class="n">send_article_notification_emails</span><span class="p">(</span><span class="n">instance</span><span class="p">,</span> <span class="n">subscribers</span><span class="p">)</span>
+        
+        <span class="c1"># Post to Twitter/X if enabled</span>
+        <span class="k">if</span> <span class="n">settings</span><span class="o">.</span><span class="n">TWITTER_ENABLED</span><span class="p">:</span>
+            <span class="n">post_article_to_twitter</span><span class="p">(</span><span class="n">instance</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="newsletter_approved_handler">
+<a class="viewcode-back" href="../../modules.html#news_app.signals.newsletter_approved_handler">[docs]</a>
+<span class="nd">@receiver</span><span class="p">(</span><span class="n">post_save</span><span class="p">,</span> <span class="n">sender</span><span class="o">=</span><span class="n">Newsletter</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">newsletter_approved_handler</span><span class="p">(</span><span class="n">sender</span><span class="p">,</span> <span class="n">instance</span><span class="p">,</span> <span class="n">created</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Signal handler for newsletter approval.</span>
+<span class="sd">    Similar to article approval but for newsletters.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">created</span> <span class="ow">and</span> <span class="n">instance</span><span class="o">.</span><span class="n">is_approved</span> <span class="ow">and</span> <span class="n">instance</span><span class="o">.</span><span class="n">approved_at</span><span class="p">:</span>
+        <span class="n">subscribers</span> <span class="o">=</span> <span class="n">get_newsletter_subscribers</span><span class="p">(</span><span class="n">instance</span><span class="p">)</span>
+        
+        <span class="k">if</span> <span class="n">subscribers</span><span class="p">:</span>
+            <span class="n">send_newsletter_notification_emails</span><span class="p">(</span><span class="n">instance</span><span class="p">,</span> <span class="n">subscribers</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="get_article_subscribers">
+<a class="viewcode-back" href="../../modules.html#news_app.signals.get_article_subscribers">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_article_subscribers</span><span class="p">(</span><span class="n">article</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Get all readers subscribed to the article&#39;s publisher or journalist.</span>
+<span class="sd">    </span>
+<span class="sd">    Args:</span>
+<span class="sd">        article: Article instance</span>
+<span class="sd">        </span>
+<span class="sd">    Returns:</span>
+<span class="sd">        QuerySet of CustomUser instances (readers only)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">CustomUser</span>
+    
+    <span class="c1"># Build query based on what exists</span>
+    <span class="n">query</span> <span class="o">=</span> <span class="n">Q</span><span class="p">(</span><span class="n">subscriptions_to_journalists</span><span class="o">=</span><span class="n">article</span><span class="o">.</span><span class="n">author</span><span class="p">)</span>
+    
+    <span class="k">if</span> <span class="n">article</span><span class="o">.</span><span class="n">publisher</span><span class="p">:</span>
+        <span class="n">query</span> <span class="o">|=</span> <span class="n">Q</span><span class="p">(</span><span class="n">subscriptions_to_publishers</span><span class="o">=</span><span class="n">article</span><span class="o">.</span><span class="n">publisher</span><span class="p">)</span>
+    
+    <span class="c1"># Get readers subscribed to either the publisher or the journalist</span>
+    <span class="n">subscribers</span> <span class="o">=</span> <span class="n">CustomUser</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
+        <span class="n">role</span><span class="o">=</span><span class="s1">&#39;reader&#39;</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">query</span><span class="p">)</span><span class="o">.</span><span class="n">distinct</span><span class="p">()</span>
+    
+    <span class="k">return</span> <span class="n">subscribers</span></div>
+
+
+
+<div class="viewcode-block" id="get_newsletter_subscribers">
+<a class="viewcode-back" href="../../modules.html#news_app.signals.get_newsletter_subscribers">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_newsletter_subscribers</span><span class="p">(</span><span class="n">newsletter</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Get all readers subscribed to the newsletter&#39;s publisher or journalist&quot;&quot;&quot;</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">CustomUser</span>
+    
+    <span class="n">subscribers</span> <span class="o">=</span> <span class="n">CustomUser</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
+        <span class="n">role</span><span class="o">=</span><span class="s1">&#39;reader&#39;</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
+        <span class="n">Q</span><span class="p">(</span><span class="n">subscriptions_to_publishers</span><span class="o">=</span><span class="n">newsletter</span><span class="o">.</span><span class="n">publisher</span><span class="p">)</span> <span class="o">|</span>
+        <span class="n">Q</span><span class="p">(</span><span class="n">subscriptions_to_journalists</span><span class="o">=</span><span class="n">newsletter</span><span class="o">.</span><span class="n">author</span><span class="p">)</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">distinct</span><span class="p">()</span>
+    
+    <span class="k">return</span> <span class="n">subscribers</span></div>
+
+
+
+<div class="viewcode-block" id="send_article_notification_emails">
+<a class="viewcode-back" href="../../modules.html#news_app.signals.send_article_notification_emails">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">send_article_notification_emails</span><span class="p">(</span><span class="n">article</span><span class="p">,</span> <span class="n">subscribers</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Send email notification to all subscribers about the new article.</span>
+<span class="sd">    </span>
+<span class="sd">    Args:</span>
+<span class="sd">        article: Article instance</span>
+<span class="sd">        subscribers: QuerySet of CustomUser instances</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">subject</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;New Article: </span><span class="si">{</span><span class="n">article</span><span class="o">.</span><span class="n">title</span><span class="si">}</span><span class="s2">&quot;</span>
+    
+    <span class="n">publisher_name</span> <span class="o">=</span> <span class="n">article</span><span class="o">.</span><span class="n">publisher</span><span class="o">.</span><span class="n">name</span> <span class="k">if</span> <span class="n">article</span><span class="o">.</span><span class="n">publisher</span> <span class="k">else</span> <span class="s2">&quot;Independent&quot;</span>
+    
+    <span class="n">message</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">Hello,</span>
+
+<span class="s2">A new article has been published that you might be interested in!</span>
+
+<span class="s2">Title: </span><span class="si">{</span><span class="n">article</span><span class="o">.</span><span class="n">title</span><span class="si">}</span>
+<span class="s2">Author: </span><span class="si">{</span><span class="n">article</span><span class="o">.</span><span class="n">author</span><span class="o">.</span><span class="n">username</span><span class="si">}</span>
+<span class="s2">Publisher: </span><span class="si">{</span><span class="n">publisher_name</span><span class="si">}</span>
+
+<span class="si">{</span><span class="n">article</span><span class="o">.</span><span class="n">summary</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">article</span><span class="o">.</span><span class="n">summary</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="n">article</span><span class="o">.</span><span class="n">content</span><span class="p">[:</span><span class="mi">200</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s1">&#39;...&#39;</span><span class="si">}</span>
+
+<span class="s2">Login to read the full article on our platform.</span>
+
+<span class="s2">---</span>
+<span class="s2">This email was sent because you are subscribed to </span><span class="si">{</span><span class="n">publisher_name</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">article</span><span class="o">.</span><span class="n">publisher</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="n">article</span><span class="o">.</span><span class="n">author</span><span class="o">.</span><span class="n">username</span><span class="si">}</span><span class="s2">.</span>
+<span class="s2">&quot;&quot;&quot;</span>
+    
+    <span class="c1"># Get list of email addresses</span>
+    <span class="n">recipient_list</span> <span class="o">=</span> <span class="p">[</span><span class="n">sub</span><span class="o">.</span><span class="n">email</span> <span class="k">for</span> <span class="n">sub</span> <span class="ow">in</span> <span class="n">subscribers</span> <span class="k">if</span> <span class="n">sub</span><span class="o">.</span><span class="n">email</span><span class="p">]</span>
+    
+    <span class="k">if</span> <span class="n">recipient_list</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">send_mail</span><span class="p">(</span>
+                <span class="n">subject</span><span class="o">=</span><span class="n">subject</span><span class="p">,</span>
+                <span class="n">message</span><span class="o">=</span><span class="n">message</span><span class="p">,</span>
+                <span class="n">from_email</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">DEFAULT_FROM_EMAIL</span><span class="p">,</span>
+                <span class="n">recipient_list</span><span class="o">=</span><span class="n">recipient_list</span><span class="p">,</span>
+                <span class="n">fail_silently</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>  <span class="c1"># Don&#39;t crash if email fails</span>
+            <span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;✅ Sent article notification emails to </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">recipient_list</span><span class="p">)</span><span class="si">}</span><span class="s2"> subscribers&quot;</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;❌ Error sending article emails: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="send_newsletter_notification_emails">
+<a class="viewcode-back" href="../../modules.html#news_app.signals.send_newsletter_notification_emails">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">send_newsletter_notification_emails</span><span class="p">(</span><span class="n">newsletter</span><span class="p">,</span> <span class="n">subscribers</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Send email notification about new newsletter&quot;&quot;&quot;</span>
+    <span class="n">subject</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;Newsletter: </span><span class="si">{</span><span class="n">newsletter</span><span class="o">.</span><span class="n">title</span><span class="si">}</span><span class="s2">&quot;</span>
+    
+    <span class="n">message</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">Hello,</span>
+
+<span class="s2">A new newsletter has been published!</span>
+
+<span class="s2">Title: </span><span class="si">{</span><span class="n">newsletter</span><span class="o">.</span><span class="n">title</span><span class="si">}</span>
+<span class="s2">Author: </span><span class="si">{</span><span class="n">newsletter</span><span class="o">.</span><span class="n">author</span><span class="o">.</span><span class="n">username</span><span class="si">}</span>
+
+<span class="si">{</span><span class="n">newsletter</span><span class="o">.</span><span class="n">content</span><span class="p">[:</span><span class="mi">500</span><span class="p">]</span><span class="si">}</span>
+
+<span class="s2">Login to read the full newsletter on our platform.</span>
+<span class="s2">&quot;&quot;&quot;</span>
+    
+    <span class="n">recipient_list</span> <span class="o">=</span> <span class="p">[</span><span class="n">sub</span><span class="o">.</span><span class="n">email</span> <span class="k">for</span> <span class="n">sub</span> <span class="ow">in</span> <span class="n">subscribers</span> <span class="k">if</span> <span class="n">sub</span><span class="o">.</span><span class="n">email</span><span class="p">]</span>
+    
+    <span class="k">if</span> <span class="n">recipient_list</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">send_mail</span><span class="p">(</span>
+                <span class="n">subject</span><span class="o">=</span><span class="n">subject</span><span class="p">,</span>
+                <span class="n">message</span><span class="o">=</span><span class="n">message</span><span class="p">,</span>
+                <span class="n">from_email</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">DEFAULT_FROM_EMAIL</span><span class="p">,</span>
+                <span class="n">recipient_list</span><span class="o">=</span><span class="n">recipient_list</span><span class="p">,</span>
+                <span class="n">fail_silently</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;✅ Sent newsletter emails to </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">recipient_list</span><span class="p">)</span><span class="si">}</span><span class="s2"> subscribers&quot;</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;❌ Error sending newsletter emails: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="post_article_to_twitter">
+<a class="viewcode-back" href="../../modules.html#news_app.signals.post_article_to_twitter">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">post_article_to_twitter</span><span class="p">(</span><span class="n">article</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Post article announcement to Twitter/X using API v2.</span>
+<span class="sd">    </span>
+<span class="sd">    Args:</span>
+<span class="sd">        article: Article instance</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">tweepy</span>
+        
+        <span class="c1"># Authenticate with Twitter API v2 Client</span>
+        <span class="n">client</span> <span class="o">=</span> <span class="n">tweepy</span><span class="o">.</span><span class="n">Client</span><span class="p">(</span>
+            <span class="n">consumer_key</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">TWITTER_API_KEY</span><span class="p">,</span>
+            <span class="n">consumer_secret</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">TWITTER_API_SECRET</span><span class="p">,</span>
+            <span class="n">access_token</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">TWITTER_ACCESS_TOKEN</span><span class="p">,</span>
+            <span class="n">access_token_secret</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">TWITTER_ACCESS_SECRET</span>
+        <span class="p">)</span>
+        
+        <span class="c1"># Create tweet text (max 280 characters)</span>
+        <span class="n">publisher_hashtag</span> <span class="o">=</span> <span class="n">article</span><span class="o">.</span><span class="n">publisher</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">&#39; &#39;</span><span class="p">,</span> <span class="s1">&#39;&#39;</span><span class="p">)</span> <span class="k">if</span> <span class="n">article</span><span class="o">.</span><span class="n">publisher</span> <span class="k">else</span> <span class="s1">&#39;Independent&#39;</span>
+        <span class="n">tweet_text</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">&quot;📰 New Article: </span><span class="si">{</span><span class="n">article</span><span class="o">.</span><span class="n">title</span><span class="si">}</span><span class="se">\n</span><span class="s2">&quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;By: </span><span class="si">{</span><span class="n">article</span><span class="o">.</span><span class="n">author</span><span class="o">.</span><span class="n">username</span><span class="si">}</span><span class="se">\n</span><span class="s2">&quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;#</span><span class="si">{</span><span class="n">publisher_hashtag</span><span class="si">}</span><span class="s2"> #News&quot;</span>
+        <span class="p">)</span>
+        
+        <span class="c1"># Truncate if too long</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">tweet_text</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">280</span><span class="p">:</span>
+            <span class="n">tweet_text</span> <span class="o">=</span> <span class="n">tweet_text</span><span class="p">[:</span><span class="mi">277</span><span class="p">]</span> <span class="o">+</span> <span class="s2">&quot;...&quot;</span>
+        
+        <span class="c1"># Post tweet using API v2</span>
+        <span class="n">client</span><span class="o">.</span><span class="n">create_tweet</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="n">tweet_text</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;✅ Posted article to Twitter: </span><span class="si">{</span><span class="n">article</span><span class="o">.</span><span class="n">title</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        
+    <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;⚠️ Tweepy not installed. Install with: pip install tweepy&quot;</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;❌ Error posting to Twitter: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span></div>
+
+        <span class="c1"># Don&#39;t crash the application if Twitter fails</span>
+</pre></div>
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../index.html">News Platform</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../modules.html">Modules Documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../usage.html">Usage Guide</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../index.html">Documentation overview</a><ul>
+  <li><a href="../index.html">Module code</a><ul>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2025, ernst.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 8.2.3</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+    </div>
+
+    
+
+    
+  </body>
+</html>
